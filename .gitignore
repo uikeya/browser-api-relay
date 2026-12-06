@@ -1,0 +1,93 @@
+# ============================================================
+# 默认拒绝（Default-Deny）安全策略
+# 必须配合 !**/ 才能让 Git 递归进入子目录再匹配白名单
+# ============================================================
+*
+!**/
+
+# ------------------------------------------------------------
+# 运行态 / 缓存 / 敏感目录绝对屏蔽
+# ------------------------------------------------------------
+.git/
+.claude/
+.zwork/
+data/
+gemini-web-proxy/data/
+**/data/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+**/chrome-profile/
+backups/
+logs/
+tmp/
+
+# ------------------------------------------------------------
+# 根级工程文件白名单
+# ------------------------------------------------------------
+!.gitignore
+!README.md
+!.githooks/
+!.githooks/*
+!scripts/
+!scripts/*
+
+# ------------------------------------------------------------
+# 业务源码与提示词白名单
+# ------------------------------------------------------------
+!gemini-web-proxy/**/*.py
+!gemini-web-proxy/**/*.pyw
+!gemini-web-proxy/**/*.ps1
+!gemini-web-proxy/**/*.bat
+!gemini-web-proxy/**/*.vbs
+!gemini-web-proxy/**/*.yml
+!gemini-web-proxy/**/*.yaml
+!gemini-web-proxy/**/*.md
+!gemini-web-proxy/**/*.html
+!gemini-web-proxy/**/*.css
+!gemini-web-proxy/**/*.js
+!gemini-web-proxy/**/*.json
+!gemini-web-proxy/**/*.txt
+!gemini-web-proxy/**/*.ini
+!gemini-web-proxy/**/*.patch
+!gemini-web-proxy/**/*.example
+
+# ------------------------------------------------------------
+# 二次显式拒绝高危文件名与二进制/缓存后缀（覆盖上方白名单）
+# ------------------------------------------------------------
+.env
+.env.*
+config.yaml
+config.yml
+cookies.json
+shared_memory.json
+sessions.sqlite
+*secret*
+*token*
+*.key
+*.pem
+*.sqlite
+*.sqlite*
+*.db
+*.log
+*.pyc
+*.pyo
+*.pyd
+*.bak
+*.bak*
+*.orig
+*.zip
+*.7z
+*.tar
+*.tar.*
+*.exe
+*.dll
+
+# ------------------------------------------------------------
+# 明确安全的特例豁免（写在二次拒绝之后）
+# ------------------------------------------------------------
+!gemini-web-proxy/.env.example
+!gemini-web-proxy/config.example.yaml
+!gemini-web-proxy/.gitignore
+!scripts/secret-scan.py

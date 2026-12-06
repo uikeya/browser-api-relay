@@ -1,0 +1,126 @@
+# Browser API Relay / Gemini Web Proxy configuration
+# Copy to config.yaml before editing.
+
+server:
+  host: 127.0.0.1
+  port: 8102
+  models:
+    - gemini-web-pro
+  # Request auth: Authorization: Bearer <key> or x-api-key
+  # Empty list = no auth (local use only)
+  api_keys: []
+
+gemini:
+  # Backend: browser (recommended, attaches to local Chrome via CDP) or webapi (cookie protocol)
+  backend: browser
+  cdp_url: http://127.0.0.1:9222
+  # Max managed browser tabs; routes also support skill_inject_mode: every_turn / first_turn
+  browser_tab_limit: 6
+  # Review managed Gemini pages while idle. Set either interval to 0 to disable that timer.
+  browser_idle_refresh_sec: 1800
+  browser_idle_restart_sec: 28800
+  rebind_missing_conversation: false
+  # Optional Gem ID from https://gemini.google.com/gem/<GEM_ID> (can also use GEMINI_GEM_ID env var)
+  gem_id: ""
+  # Optional Gem name lookup (gem_id takes precedence)
+  gem_name: ""
+
+  # Optional webapi backend cookies (recommended to store in .env instead)
+  secure_1psid: ""
+  secure_1psidts: ""
+  auto_browser_cookies: false
+  persist_cookies: true
+  cookie_file: "data/cookies.json"
+
+  # Upstream webapi model: unspecified / gemini-3.0-pro / gemini-2.5-pro / gemini-2.5-flash
+  model: "unspecified"
+
+  # Optional HTTP proxy for Google access, e.g. http://127.0.0.1:7890
+  proxy: null
+
+  # gemini-webapi client init options (webapi backend only)
+  init:
+    timeout: 450
+    auto_close: true
+    close_delay: 300
+    auto_refresh: true
+    refresh_interval: 600
+    impersonate: "chrome145"
+
+  # Inject OpenAI system message on the first turn of a new session:
+  # auto = inject only when no Gem or route prompt_file is bound
+  inject_system_on_new: "auto"
+  system_max_chars: 4000
+
+  # Prepend shared memory on new / rotated sessions
+  inject_shared_memory: true
+
+  # Append generated image URLs from upstream responses as markdown links
+  append_response_images: true
+  max_response_images: 4
+
+  # Per-session lock wait timeout (seconds) and upstream request timeout (seconds)
+  lock_timeout: 120
+  request_timeout: 180
+
+  # Optional per-model routing table (gem_id, prompt_file, browser_model, browser_thinking, etc.)
+  model_routes: {}
+
+session:
+  store: "data/sessions.sqlite"
+  # Rotate to a fresh web conversation after N turns (0 = disabled)
+  max_turns: 50
+  # Rotate after estimated cumulative tokens (0 = disabled)
+  # The first turn after rotation receives a short <=350-char handover brief of recent turns.
+  max_context_tokens: 360000
+  # Optional idle renaming of Gemini web conversations (when X-Chat-Name header is provided)
+  idle_rename:
+    enabled: true
+    quiet_sec: 180
+    check_interval_sec: 60
+    max_attempts: 5
+    retry_backoff_sec: 300
+    allowed_hours: []
+  header_names:
+    - x-session-key
+    - x-opencode-session
+    - x-session-id
+
+memory:
+  file: "data/shared_memory.json"
+  max_entries: 200
+  dedup: true
+
+debounce:
+  enabled: false
+  wait_sec: 2.5
+  max_sec: 8
+  prefixes:
+    - "group:"
+  earlier_policy: "empty"
+  joiner: "\n---\n"
+
+xml:
+  save_memory: true
+  delete_memory: true
+  draw:
+    strip: true
+    webhook: ""
+
+webhook:
+  extra: {}
+  timeout_sec: 10
+  fire_and_forget: true
+
+fallback:
+  # Optional official Google AI Studio OpenAI-compatible fallback
+  enabled: false
+  base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+  api_key: ""          # or set GOOGLE_AI_STUDIO_API_KEY in .env
+  model: "gemini-2.5-flash"
+  on_auth_error: true
+  on_empty: false
+
+logging:
+  level: "INFO"
+  file: "data/proxy.log"
